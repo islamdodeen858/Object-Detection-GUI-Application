@@ -2615,9 +2615,23 @@ if "yolov7" in yolo_name:
 
 ### --- YOLOv8 Code --- ###
 if "yolov8" in yolo_name or "rtdetr" in yolo_name or "yolov10" in yolo_name or "yolov11" in yolo_name:
-    from ultralytics.utils import ARM64, IS_JETSON, IS_RASPBERRYPI, LINUX, LOGGER, ROOT, yaml_load
+    from ultralytics.utils import ARM64, IS_JETSON, IS_RASPBERRYPI, LINUX, LOGGER, ROOT
     from ultralytics.utils.checks import check_requirements, check_suffix, check_version, check_yaml
     from ultralytics.utils.downloads import attempt_download_asset, is_url
+    try:
+        from ultralytics.utils import yaml_load  # may be absent in newer ultralytics
+    except ImportError:
+        import yaml
+        from pathlib import Path
+
+        def yaml_load(path):
+            if isinstance(path, (str, Path)):
+                path = Path(path)
+                with path.open('r', encoding='utf-8') as f:
+                    return yaml.safe_load(f)
+            if hasattr(path, 'read'):
+                return yaml.safe_load(path)
+            return yaml.safe_load(path)
 
 
     def check_class_names(names):

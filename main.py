@@ -1,17 +1,29 @@
 import sys
 import os
 import logging
-# 将ui目录添加到系统路径中
-sys.path.append(os.path.join(os.getcwd(), "ui"))
+
+# 将ui目录添加到系统路径中（absolute path）
+project_root = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(project_root, "ui"))
+
 # 禁止标准输出
 sys.stdout = open(os.devnull, 'w')
 logging.disable(logging.CRITICAL)  # 禁用所有级别的日志
+
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
+
 from utils import glo
 from yoloshow.Window import YOLOSHOWWindow as yoloshowWindow
 from yoloshow.Window import YOLOSHOWVSWindow as yoloshowVSWindow
 from yoloshow.ChangeWindow import yoloshow2vs, vs2yoloshow
+
+# 🔥 الحل هنا: تجاهل YOLOWorld إذا غير موجود
+try:
+    from ultralytics import YOLO, YOLOWorld
+except ImportError:
+    from ultralytics import YOLO
+    YOLOWorld = None  # تعريفه كـ None لتجنب الكراش
 
 if __name__ == '__main__':
     app = QApplication([])  # 创建应用程序实例
